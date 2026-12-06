@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\AdminLoginLockout;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -11,8 +12,22 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    public function __construct(private readonly AdminLoginLockout $loginLockout) {}
+
+    public function loginLockoutStatus(Request $request): JsonResponse
+    {
+        return response()->json($this->loginLockout->status($request));
+    }
+
     public function login(Request $request): JsonResponse
     {
+        if ($lock = $this->loginLockout->assertNotLocked($request)) {
+            return response()->json([
+                'message' => $lock['message'],
+                'locked_until' => $lock['locked_until'],
+            ], 429);
+        }
+
         $data = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
@@ -24,10 +39,19 @@ class AuthController extends Controller
         $user = User::query()->where('email', strtolower(trim($data['email'])))->first();
 
         if (! $user || ! Hash::check($data['password'], $user->password)) {
+            if ($lock = $this->loginLockout->recordFailure($request)) {
+                return response()->json([
+                    'message' => $lock['message'],
+                    'locked_until' => $lock['locked_until'],
+                ], 429);
+            }
+
             throw ValidationException::withMessages([
                 'email' => 'بيانات الدخول غير صحيحة',
             ]);
         }
+
+        $this->loginLockout->clear($request);
 
         $user->tokens()->delete();
         $token = $user->createToken('admin')->plainTextToken;

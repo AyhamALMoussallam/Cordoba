@@ -16,7 +16,8 @@ Route::get('/settings', [SettingsController::class, 'show']);
 Route::get('/positions', [PositionController::class, 'index']);
 Route::post('/applications', [ApplicationController::class, 'store'])->middleware('throttle:8,1');
 
-Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:8,1');
+Route::get('/login/lockout', [AuthController::class, 'loginLockoutStatus']);
+Route::post('/login', [AuthController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
