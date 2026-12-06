@@ -64,6 +64,8 @@ export interface Application {
   id: string;
   positionId: string | null;
   positionTitle: string;
+  governorateId: string | null;
+  governorateName: string;
   name: string;
   email: string;
   phone: string;

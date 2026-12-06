@@ -161,6 +161,7 @@ export function CareerAdminPage() {
                   <th className="px-2 py-3 font-bold">الاسم</th>
                   <th className="px-2 py-3 font-bold">البريد</th>
                   <th className="px-2 py-3 font-bold">الهاتف</th>
+                  <th className="px-2 py-3 font-bold">المحافظة</th>
                   <th className="px-2 py-3 font-bold">الوظيفة</th>
                   <th className="px-2 py-3 font-bold">تاريخ التقديم</th>
                   <th className="px-2 py-3 font-bold">السيرة الذاتية</th>
@@ -179,6 +180,7 @@ export function CareerAdminPage() {
                     <td className="px-2 py-3">
                       <PhoneText value={item.phone} />
                     </td>
+                    <td className="px-2 py-3">{item.governorateName || "—"}</td>
                     <td className="px-2 py-3">{item.positionTitle}</td>
                     <td className="px-2 py-3 whitespace-nowrap">{formatDate(item.createdAt)}</td>
                     <td className="px-2 py-3">

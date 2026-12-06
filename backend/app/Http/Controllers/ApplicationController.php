@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Application;
+use App\Models\Governorate;
 use App\Models\Position;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -25,6 +26,7 @@ class ApplicationController extends Controller
             'email' => ['required', 'email', 'max:255'],
             'phone' => ['required', 'string', 'max:30'],
             'positionId' => ['required', 'integer', 'exists:positions,id'],
+            'governorateId' => ['required', 'integer', 'exists:governorates,id'],
             'cv' => ['required', 'file', 'mimes:pdf', 'max:5120'],
         ], [
             'name.required' => 'أدخل الاسم',
@@ -33,12 +35,15 @@ class ApplicationController extends Controller
             'phone.required' => 'أدخل رقم الهاتف',
             'positionId.required' => 'اختر الوظيفة',
             'positionId.exists' => 'الوظيفة المختارة غير متاحة',
+            'governorateId.required' => 'اختر المحافظة',
+            'governorateId.exists' => 'المحافظة غير موجودة',
             'cv.required' => 'أرفق السيرة الذاتية بصيغة PDF',
             'cv.mimes' => 'السيرة الذاتية يجب أن تكون ملف PDF',
             'cv.max' => 'حجم الملف يجب ألا يتجاوز 5 ميغابايت',
         ]);
 
         $position = Position::query()->findOrFail($data['positionId']);
+        $governorate = Governorate::query()->findOrFail($data['governorateId']);
         $file = $request->file('cv');
         $path = $file->store('cvs', 'local');
 
@@ -50,6 +55,8 @@ class ApplicationController extends Controller
         Application::query()->create([
             'position_id' => $position->id,
             'position_title' => $position->title,
+            'governorate_id' => $governorate->id,
+            'governorate_name' => $governorate->name,
             'name' => trim($data['name']),
             'email' => strtolower(trim($data['email'])),
             'phone' => trim($data['phone']),

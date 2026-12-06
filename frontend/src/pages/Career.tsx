@@ -5,11 +5,13 @@ import { api } from "../api";
 import { Footer } from "../components/Footer";
 import { Navbar } from "../components/Navbar";
 import { WhatsAppButton } from "../components/WhatsAppButton";
+import { useSite } from "../site";
 import type { Position } from "../types";
 
-const emptyForm = { name: "", email: "", phone: "", positionId: "" };
+const emptyForm = { name: "", email: "", phone: "", positionId: "", governorateId: "" };
 
 export function CareerPage() {
+  const { governorates } = useSite();
   const [positions, setPositions] = useState<Position[]>([]);
   const [form, setForm] = useState(emptyForm);
   const [cv, setCv] = useState<File | null>(null);
@@ -109,6 +111,22 @@ export function CareerPage() {
                   onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))}
                   className="mt-2 w-full rounded-xl border border-black/10 px-3 py-2 text-left font-medium"
                 />
+              </label>
+              <label className="text-sm font-bold">
+                المحافظة
+                <select
+                  required
+                  value={form.governorateId}
+                  onChange={(event) => setForm((current) => ({ ...current, governorateId: event.target.value }))}
+                  className="mt-2 w-full rounded-xl border border-black/10 bg-white px-3 py-2 font-medium"
+                >
+                  <option value="">اختر المحافظة</option>
+                  {governorates.map((governorate) => (
+                    <option key={governorate.id} value={governorate.id}>
+                      {governorate.name}
+                    </option>
+                  ))}
+                </select>
               </label>
               <label className="text-sm font-bold">
                 الوظيفة
